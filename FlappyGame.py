@@ -8,10 +8,32 @@ clock = pygame.time.Clock()
 running = True
 dt = 0
 gravityGrow = 0.2
-playerGravity = 0 # Temporary fix to gravity, will be used to pull the circle down
+playerGravity = 0
+
+gravity = 3.2
 
 player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
 
+class player:
+    def __init__(self, gravity, jumpPower, pos, points, sprite):
+        self.gravity = gravity
+        self.jumpPower = jumpPower
+        self.pos = pos
+        self.points = points
+        self.sprite = sprite
+
+    def jump(self):
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_SPACE]:
+            print("Hi I have been pressed, in the class")
+            playerGravity = 0
+            player_pos.y -= 5000 * dt
+
+    def addPoint(points):
+        return points + 1
+
+player(playerGravity, 5000*dt, player_pos, 0, pygame.draw.circle(screen, "red", player_pos, 40))
 
 while running:
     # poll for events
@@ -20,16 +42,16 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    playerGravity += gravityGrow
-    
+    # Temp formula for gravity lmao
+    playerGravity += gravityGrow+(playerGravity*0.01)
+
     player_pos.y += playerGravity
 
     # fill the screen with a color to wipe away anything from last frame
-    screen.fill("purple")
+    screen.fill("light blue")
 
     pygame.draw.circle(screen, "red", player_pos, 40)
 
-    
     keys = pygame.key.get_pressed()
 
     pygame.key.set_repeat()
@@ -55,6 +77,7 @@ while running:
     # flip() the display to put your work on screen
     pygame.display.flip()
 
+    print(playerGravity)
     # limits FPS to 60
     # dt is delta time in seconds since last frame, used for framerate-
     # independent physics.
