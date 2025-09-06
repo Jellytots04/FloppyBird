@@ -2,6 +2,8 @@
 import pygame
 
 # pygame setup
+WINDOW_WIDTH = 560
+WINDOW_HEIGHT = 960
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
@@ -14,13 +16,14 @@ gravity = 3.2
 
 player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
 
+display_surface = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+
 class player:
-    def __init__(self, gravity, jumpPower, pos, points, sprite):
+    def __init__(self, gravity, jumpPower, pos, points):
         self.gravity = gravity
         self.jumpPower = jumpPower
         self.pos = pos
         self.points = points
-        self.sprite = sprite
 
     def jump(self):
         keys = pygame.key.get_pressed()
@@ -33,7 +36,21 @@ class player:
     def addPoint(points):
         return points + 1
 
-player(playerGravity, 5000*dt, player_pos, 0, pygame.draw.circle(screen, "red", player_pos, 40))
+class playerOne(pygame.sprite.Sprite):
+    def __init__(self, x, y):
+        super().__init__()
+        self.image = pygame.image.load("FloppyBird/assets/Bird.png")
+
+        self.rect = self.image.get_rect()
+
+        self.rect.bottomleft = (x,y)
+
+        def update(self):
+            pass
+
+player_Group = pygame.sprite.Group()
+
+player(playerGravity, 5000*dt, player_pos, 0)
 
 while running:
     # poll for events
@@ -41,6 +58,10 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+
+    # Updates our sprites
+    player_Group.update()
+    player_Group.draw(display_surface)
 
     # Temp formula for gravity lmao
     playerGravity += gravityGrow+(playerGravity*0.01)
