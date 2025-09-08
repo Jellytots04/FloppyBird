@@ -1,12 +1,53 @@
 # Import the library
 import pygame
 
+def draw_floor():
+    screen.blit(scaled_bg_floor, (floor_x, 860))
+    screen.blit(scaled_bg_floor, (floor_x + 560, 860))
+
+def draw_background():
+    screen.blit(scaled_bg_surface, (background_x, 0))
+    screen.blit(scaled_bg_surface, (background_x + 1500, 0))
+
+class bird(): # Probaly make as a class later
+    pass
+
 # Initialise the libray
 pygame.init()
 
 # Define the screens size
 Window_width = 560
 Window_height = 960
+
+# clock_tick = 9000 Funny Haha joke
+clock = pygame.time.Clock()
+
+# In game variables
+gravity = 0.25
+points = 0
+
+# Surface for the bird
+bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
+
+bird_size = 120
+scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
+
+bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
+
+# Background surface for the game
+bg_surface = pygame.image.load('FloppyBird/assets/bg_garbage.jpg')
+
+# Scales the image
+scaled_bg_surface = pygame.transform.scale(bg_surface, (1500, 960))
+
+# Holds the x value for the background
+background_x = 0
+
+bg_floor = pygame.image.load('FloppyBird/assets/bg_swamp_water.jpg')
+
+scaled_bg_floor = pygame.transform.scale(bg_floor, (560, 100))
+
+floor_x = 0
 
 # Displays the actual window for the game
 screen = pygame.display.set_mode((Window_width, Window_height))
@@ -19,18 +60,13 @@ running = True
 
 while running:
 
-    # Constantly Refresh the screen
-    screen.fill((0,0,0))
-
-    # Draws the rectangle onto the screen rect(screen / window name, color (Here I used RGB), rectangle itself .i.e player variable)
-    pygame.draw.rect(screen, (255, 0 ,0), player)
-
     # Used for checking which key has been pressed
     key = pygame.key.get_pressed()
 
     # If the spacebar has been pressed this will move it up the y axis move_ip(x, y)
     if key[pygame.K_SPACE]:
         player.move_ip(0, -1)
+        print("Player action has been casted")
 
     # Event handler for the game
     for event in pygame.event.get():
@@ -39,7 +75,22 @@ while running:
             # Sets the running variable to false terminating the loop
             running = False
 
+    background_x -= .5
+    draw_background()
+    if background_x <= - 1500:
+        background_x = 0
+        # print('Time is accelerating') Funny Haha Joke
+        # clock_tick += 500 
+
+    screen.blit(scaled_bird_surface, ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
+
+    floor_x -= 1.2
+    draw_floor()
+    if floor_x <= -560:
+        floor_x = 0
+
     pygame.display.update()
+    clock.tick(120)
 
 # Quits the program
 pygame.quit()
