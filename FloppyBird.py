@@ -16,9 +16,15 @@ class bird(): # Probaly make as a class later
 pygame.init()
 
 # Define the screens size
-Window_width = 560
-Window_height = 960
+# Get the relative size of the screen
+screen_size = pygame.display.get_desktop_sizes()
+# Returns value as a tuple
 
+# Multiply the value from the tuple, this will be the screen size
+Window_width = screen_size[0][0]*0.25# 560 Original Value
+Window_height = screen_size[0][1]*0.85# 960 Original Value
+
+print(screen_size[0][0])
 # clock_tick = 9000 Funny Haha joke
 clock = pygame.time.Clock()
 
@@ -29,7 +35,7 @@ points = 0
 # Surface for the bird
 bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
 
-bird_size = 120
+bird_size = Window_width*0.3 # 120 Original Value
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
 
 bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
@@ -38,14 +44,14 @@ bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/
 bg_surface = pygame.image.load('FloppyBird/assets/bg_garbage.jpg')
 
 # Scales the image
-scaled_bg_surface = pygame.transform.scale(bg_surface, (1500, 960))
+scaled_bg_surface = pygame.transform.scale(bg_surface, (1500, Window_height))
 
 # Holds the x value for the background
 background_x = 0
 
 bg_floor = pygame.image.load('FloppyBird/assets/bg_swamp_water.jpg')
 
-scaled_bg_floor = pygame.transform.scale(bg_floor, (560, 100))
+scaled_bg_floor = pygame.transform.scale(bg_floor, (560, Window_height*0.1))
 
 floor_x = 0
 
