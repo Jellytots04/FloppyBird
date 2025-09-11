@@ -24,7 +24,7 @@ screen_size = pygame.display.get_desktop_sizes()
 Window_width = screen_size[0][0]*0.3# 560 Original Value
 Window_height = screen_size[0][1]*0.85# 960 Original Value
 
-print(screen_size[0][0])
+# print(screen_size[0][0])
 # clock_tick = 9000 Funny Haha joke
 clock = pygame.time.Clock()
 
@@ -51,7 +51,7 @@ background_x = 0
 
 bg_floor = pygame.image.load('FloppyBird/assets/bg_swamp_water.jpg')
 
-scaled_bg_floor = pygame.transform.scale(bg_floor, (560, Window_height*0.1))
+scaled_bg_floor = pygame.transform.scale(bg_floor, (560, 100))
 
 floor_x = 0
 
