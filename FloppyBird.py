@@ -2,8 +2,8 @@
 import pygame
 
 def draw_floor():
-    screen.blit(scaled_bg_floor, (floor_x, 860))
-    screen.blit(scaled_bg_floor, (floor_x + 560, 860))
+    screen.blit(scaled_bg_floor, (floor_x, Window_height*.9))
+    screen.blit(scaled_bg_floor, (floor_x + 560, Window_height*.9))
 
 def draw_background():
     screen.blit(scaled_bg_surface, (background_x, 0))
@@ -21,7 +21,7 @@ screen_size = pygame.display.get_desktop_sizes()
 # Returns value as a tuple
 
 # Multiply the value from the tuple, this will be the screen size
-Window_width = screen_size[0][0]*0.25# 560 Original Value
+Window_width = screen_size[0][0]*0.3# 560 Original Value
 Window_height = screen_size[0][1]*0.85# 960 Original Value
 
 print(screen_size[0][0])
