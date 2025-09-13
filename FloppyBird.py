@@ -10,8 +10,19 @@ def draw_background():
     screen.blit(scaled_bg_surface, (background_x + 1500, 0))
 
 class bird(): # Probaly make as a class later
-    pass
+    def __init__(self):
+        self.gravity = gravity
+        self.points = points
+        
+    def updateColision():
+        bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
+    
+    def draw(word):
+        screen.blit(scaled_bird_surface, ((Window_width/2)-(bird_size/2) , bird_y))
+        print(word)
 
+    def jump():
+        bird_y -= 250
 # Initialise the libray
 pygame.init()
 
@@ -36,6 +47,9 @@ points = 0
 bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
 
 bird_size = Window_width*0.3 # 120 Original Value
+
+bird_y = (Window_height/2)-(bird_size/2)
+
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
 
 bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
@@ -61,6 +75,7 @@ screen = pygame.display.set_mode((Window_width, Window_height))
 # Rect(x, y, width, height)
 player = pygame.Rect((300 , 250, 50, 50))
 
+player_1 = bird()
 # Variable to keep the while loop running
 running = True
 
@@ -74,6 +89,7 @@ while running:
         player.move_ip(0, -1)
         print("Player action has been casted")
 
+    player_1.draw("Hello")
     # Event handler for the game
     for event in pygame.event.get():
         # When the X in the window is clicked this will run
