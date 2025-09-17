@@ -8,17 +8,13 @@ def draw_floor():
 def draw_background():
     screen.blit(scaled_bg_surface, (background_x, 0))
     screen.blit(scaled_bg_surface, (background_x + 1500, 0))
-
-class bird(): # Probaly make as a class later
-    def __init__(self):
-        self.gravity = gravity
-        self.points = points
-        
-    def updateColision():
-        bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
     
-    def jump():
-        bird_y -= 250
+def draw_bird():
+    screen.blit(scaled_bird_surface, (bird_x, bird_y))
+
+# def draw_pipes(): # Will be used for loading in different pipes from an array
+#    pass
+
 # Initialise the libray
 pygame.init()
 
@@ -69,12 +65,27 @@ scaled_bg_floor = pygame.transform.scale(bg_floor, (560, 100))
 
 floor_x = 0
 
+# Pipe assets
+car = pygame.image.load('FloppyBird/assets/pipe_broken_car.jpg')
+garbage_bag = pygame.image.load('FloppyBird/assets/pipe_garbage_bag.jpg')
+plastic = pygame.image.load('FloppyBird/assets/pipe_pastic.jpg')
+
+width_scaled_car = pygame.transform.scale(car, (200, Window_width*.2))
+bottom_bag = pygame.transform.scale(garbage_bag, (Window_width*.2, 200))
+bottom_plastic = pygame.transform.scale(plastic, (Window_width*.2, 200))
+
+bottom_car = pygame.transform.rotate(width_scaled_car, 270)
+top_car = pygame.transform.rotate(width_scaled_car, 90)
+top_bag = pygame.transform.rotate(bottom_bag, 180)
+top_plastic = pygame.transform.rotate(bottom_plastic, 180)
+# Array to hold the jpg's
+pipes = [width_scaled_car, garbage_bag, plastic]
 # Displays the actual window for the game
 screen = pygame.display.set_mode((Window_width, Window_height))
 
 # Rect(x, y, width, height)
 
-player_1 = bird()
+# player_1 = bird()
 # Variable to keep the while loop running
 running = True
 
@@ -97,6 +108,10 @@ while running:
     #     # print("Bird y : ", bird_y)
     #     gravity = 0.25
     #     # can_press = False
+    if key_p[pygame.K_a]: # Make bird go left q:
+        bird_x -= 2
+    if key_p[pygame.K_d]: # Make bird go right :p
+        bird_x += 2
 
     # Event handler for the game
     for event in pygame.event.get():
@@ -107,9 +122,10 @@ while running:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
                 bird_speed = 0
-                bird_speed -= 12
+                bird_speed -= Window_height*0.012 # Make the jump power relative to the screen size
+                print("Bird has jumped")
 
-    if bird_speed < 10:
+    if bird_speed < 10: # Limits how fast bird falls
         bird_speed += gravity
 
     bird_y += bird_speed
@@ -120,8 +136,15 @@ while running:
         # print('Time is accelerating') Funny Haha Joke
         # clock_tick += 500 
 
-    screen.blit(scaled_bird_surface, (bird_x, bird_y))
-
+    draw_bird()
+    
+    screen.blit(bottom_car, (0,0))
+    screen.blit(top_car, (100, 0))
+    screen.blit(top_bag, (0, 200))
+    screen.blit(bottom_bag, (100, 200))
+    screen.blit(top_plastic, (0,400))
+    screen.blit(bottom_plastic, (100, 400))
+    
     floor_x -= 1.2
     draw_floor()
     if floor_x <= -560:
