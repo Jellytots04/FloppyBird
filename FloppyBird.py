@@ -17,10 +17,6 @@ class bird(): # Probaly make as a class later
     def updateColision():
         bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
     
-    def draw(word):
-        screen.blit(scaled_bird_surface, ((Window_width/2)-(bird_size/2) , bird_y))
-        print(word)
-
     def jump():
         bird_y -= 250
 # Initialise the libray
@@ -40,14 +36,17 @@ Window_height = screen_size[0][1]*0.85# 960 Original Value
 clock = pygame.time.Clock()
 
 # In game variables
-gravity = 0.25
+max_gravity = 4.0
+gravity = 0.025
 points = 0
+can_press = True
 
 # Surface for the bird
 bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
 
 bird_size = Window_width*0.3 # 120 Original Value
 
+bird_x = (Window_width/2)-(bird_size/2)
 bird_y = (Window_height/2)-(bird_size/2)
 
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
@@ -73,23 +72,37 @@ floor_x = 0
 screen = pygame.display.set_mode((Window_width, Window_height))
 
 # Rect(x, y, width, height)
-player = pygame.Rect((300 , 250, 50, 50))
 
 player_1 = bird()
 # Variable to keep the while loop running
 running = True
 
 while running:
+    # print(bird_y)
+    while gravity < max_gravity:
+        gravity += 0.25
 
     # Used for checking which key has been pressed
-    key = pygame.key.get_pressed()
+    key_p = pygame.key.get_pressed()
 
     # If the spacebar has been pressed this will move it up the y axis move_ip(x, y)
-    if key[pygame.K_SPACE]:
-        player.move_ip(0, -1)
-        print("Player action has been casted")
+    if key_p[pygame.K_SPACE] and can_press:
+        gravity = 0
+        # print("Player action has been started")
+        while gravity > -10:
+            print("Loaded", gravity)
+            gravity -= 1
+            bird_y += gravity
+        # print("Player action has been pressed")
+        # print("Bird y : ", bird_y)
+        gravity = 0.25
+        can_press = False
 
-    player_1.draw("Hello")
+    if not key_p[pygame.K_SPACE]:
+        bird_y += gravity
+        # print("Can press")
+        can_press = True
+
     # Event handler for the game
     for event in pygame.event.get():
         # When the X in the window is clicked this will run
@@ -104,7 +117,7 @@ while running:
         # print('Time is accelerating') Funny Haha Joke
         # clock_tick += 500 
 
-    screen.blit(scaled_bird_surface, ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
+    screen.blit(scaled_bird_surface, (bird_x, bird_y))
 
     floor_x -= 1.2
     draw_floor()
@@ -112,8 +125,7 @@ while running:
         floor_x = 0
 
     pygame.display.update()
-    clock.tick(120)
+    clock.tick(60)
 
 # Quits the program
 pygame.quit()
-
