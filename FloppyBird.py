@@ -109,7 +109,9 @@ while running:
                 bird_speed = 0
                 bird_speed -= 12
 
-    bird_speed += gravity
+    if bird_speed < 10:
+        bird_speed += gravity
+
     bird_y += bird_speed
     background_x -= .5
     draw_background()
