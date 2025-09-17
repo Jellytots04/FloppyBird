@@ -48,6 +48,7 @@ bird_size = Window_width*0.3 # 120 Original Value
 
 bird_x = (Window_width/2)-(bird_size/2)
 bird_y = (Window_height/2)-(bird_size/2)
+bird_speed = 0 # Birds movement speed
 
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
 
@@ -79,29 +80,29 @@ running = True
 
 while running:
     # print(bird_y)
-    while gravity < max_gravity:
-        gravity += 0.25
 
     # Used for checking which key has been pressed
     key_p = pygame.key.get_pressed()
 
     # If the spacebar has been pressed this will move it up the y axis move_ip(x, y)
-    if key_p[pygame.K_SPACE] and can_press:
-        gravity = 0
-        # print("Player action has been started")
-        while gravity > -10:
-            print("Loaded", gravity)
-            gravity -= 1
-            bird_y += gravity
+    if key_p[pygame.K_SPACE]:
+        bird_speed = 0
+        bird_speed -= 12
+        print("Player action has been started")
+        # while gravity > -15:
+        # for i in range(500):
+        #     # print("Loaded", gravity)
+        #     bird_y -= 0.1
         # print("Player action has been pressed")
         # print("Bird y : ", bird_y)
         gravity = 0.25
-        can_press = False
+        # can_press = False
 
+    bird_speed += gravity
     if not key_p[pygame.K_SPACE]:
-        bird_y += gravity
-        # print("Can press")
-        can_press = True
+        bird_y += bird_speed
+        print("Can press")
+        # can_press = True
 
     # Event handler for the game
     for event in pygame.event.get():
