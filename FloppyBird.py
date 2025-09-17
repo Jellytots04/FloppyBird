@@ -37,7 +37,7 @@ clock = pygame.time.Clock()
 
 # In game variables
 max_gravity = 4.0
-gravity = 0.025
+gravity = 0.25
 points = 0
 can_press = True
 
@@ -85,24 +85,18 @@ while running:
     key_p = pygame.key.get_pressed()
 
     # If the spacebar has been pressed this will move it up the y axis move_ip(x, y)
-    if key_p[pygame.K_SPACE]:
-        bird_speed = 0
-        bird_speed -= 12
-        print("Player action has been started")
-        # while gravity > -15:
-        # for i in range(500):
-        #     # print("Loaded", gravity)
-        #     bird_y -= 0.1
-        # print("Player action has been pressed")
-        # print("Bird y : ", bird_y)
-        gravity = 0.25
-        # can_press = False
-
-    bird_speed += gravity
-    if not key_p[pygame.K_SPACE]:
-        bird_y += bird_speed
-        print("Can press")
-        # can_press = True
+    # if key_p[pygame.K_SPACE]:
+    #     bird_speed = 0
+    #     bird_speed -= 12
+    #     print("Player action has been started")
+    #     # while gravity > -15:
+    #     # for i in range(500):
+    #     #     # print("Loaded", gravity)
+    #     #     bird_y -= 0.1
+    #     # print("Player action has been pressed")
+    #     # print("Bird y : ", bird_y)
+    #     gravity = 0.25
+    #     # can_press = False
 
     # Event handler for the game
     for event in pygame.event.get():
@@ -110,7 +104,13 @@ while running:
         if event.type == pygame.QUIT:
             # Sets the running variable to false terminating the loop
             running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+                bird_speed = 0
+                bird_speed -= 12
 
+    bird_speed += gravity
+    bird_y += bird_speed
     background_x -= .5
     draw_background()
     if background_x <= - 1500:
