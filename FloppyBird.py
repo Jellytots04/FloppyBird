@@ -39,10 +39,12 @@ def update_pipes(pipes):
 
 def draw_pipes(pipes):
     for i, pipe in enumerate(pipes):
+        random_top = rand.choice(top_pipes) # Used later to randomise the pipes
+        random_bot = rand.choice(bottom_pipes) # Used later to randomise the pipes
         # print(type(pipe), pipe)
         if i % 2 == 0:
             peak_height = pipe.top
-            new_size = change_img(bottom_car, peak_height, 0)
+            new_size = change_img(bottom_bag, peak_height, 0)
         else:
             peak_height = pipe.bottom
             new_size = change_img(top_car, (peak_height-pipe_gap), 1)
@@ -106,9 +108,10 @@ car = pygame.image.load('FloppyBird/assets/pipe_broken_car.jpg')
 garbage_bag = pygame.image.load('FloppyBird/assets/pipe_garbage_bag.jpg')
 plastic = pygame.image.load('FloppyBird/assets/pipe_pastic.jpg')
 
-width_scaled_car = pygame.transform.scale(car, (200, Window_width*.2))
-bottom_bag = pygame.transform.scale(garbage_bag, (Window_width*.2, 200))
-bottom_plastic = pygame.transform.scale(plastic, (Window_width*.2, 200))
+pipe_width = Window_width*.15
+width_scaled_car = pygame.transform.scale(car, (200, pipe_width))
+bottom_bag = pygame.transform.scale(garbage_bag, (pipe_width, 200))
+bottom_plastic = pygame.transform.scale(plastic, (pipe_width, 200))
 
 bottom_car = pygame.transform.rotate(width_scaled_car, 270)
 top_car = pygame.transform.rotate(width_scaled_car, 90)
@@ -128,6 +131,7 @@ pipes_array = []
 spawnpipe = pygame.USEREVENT
 pygame.time.set_timer(spawnpipe, 1200)
 pipe_height = [.4, .6, .8]
+pipe_speed = 1
 
 
 # Displays the actual window for the game
@@ -212,7 +216,7 @@ while running:
     top = top_pipes[rand.randint(0,2)]
     bot = bottom_pipes[rand.randint(0,2)]
     
-    pipe_x -= 1.2
+    pipe_x -= pipe_speed
     # draw_pipes(top_pipes[0], bottom_pipes[0])
     if pipe_x <= -Window_width-Window_width*.2:
         pipe_x = 0
