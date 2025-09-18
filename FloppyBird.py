@@ -15,15 +15,20 @@ def draw_bird():
 
 # Take in one of the pipe values, as an argument and paste into respective blit
 def spawn_pipe(): # Will be used for loading in different pipes from an array
-    random_choice = rand.choice(pipe_height)
-    pipe_peak = (Window_height*random_choice)
+    random_choice = rand.choice(pipe_height) #.5 used for debugging
+    pipe_peak = (Window_height*random_choice) # Instead of using set values multiply random value by screen size so its scalable for all window sizes
     # print(pipe_peak) # Debugger
-    new_scale = change_img(bottom_car, pipe_peak)
-    new_pipe = new_scale.get_rect(topleft = (Window_width, pipe_peak))
-    return new_pipe
+    new_scale = change_img(bottom_car, pipe_peak , 0)
+    bot_pipe = new_scale.get_rect(topleft = (Window_width, pipe_peak))
+    new_scale = change_img(top_car, (pipe_peak-pipe_gap), 1)
+    top_pipe = new_scale.get_rect(topleft = (Window_width, 0))
+    return bot_pipe, top_pipe
 
-def change_img(pipe_image, peak_height): # Scale the image size to fit for the pipes
-    size_of_pipe = (Window_height-peak_height)
+def change_img(pipe_image, peak_height, istop): # Scale the image size to fit for the pipes
+    if istop == 0:
+        size_of_pipe = (Window_height-peak_height)
+    else:
+        size_of_pipe = (peak_height)
     new_size = pygame.transform.scale(pipe_image, (Window_width*.2, size_of_pipe))
     return new_size
 
@@ -33,10 +38,19 @@ def update_pipes(pipes):
     return pipes
 
 def draw_pipes(pipes):
-    for pipe in pipes:
-        peak_height = pipe.top
-        new_size = change_img(bottom_car, peak_height)
+    for i, pipe in enumerate(pipes):
+        # print(type(pipe), pipe)
+        if i % 2 == 0:
+            peak_height = pipe.top
+            new_size = change_img(bottom_car, peak_height, 0)
+        else:
+            peak_height = pipe.bottom
+            new_size = change_img(top_car, (peak_height-pipe_gap), 1)
+
         screen.blit(new_size, pipe)
+        
+        # top_bottom = pipe[1].bottom
+        
 # Initialise the libray
 pygame.init()
 
@@ -104,6 +118,7 @@ top_plastic = pygame.transform.rotate(bottom_plastic, 180)
 top_size = 200 # Size changeable for top pipes
 bottom_size = 200 # Size changeable for bottom pipes
 pipe_x = Window_width # Starting position should be at the end
+pipe_gap = (Window_height*.15)
 # Array to hold the jpg's
 top_pipes = [top_car, top_bag, top_plastic]
 bottom_pipes = [bottom_car, bottom_bag, bottom_plastic]
@@ -156,13 +171,14 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
+                print(pipes_array)
                 running = False
             if event.key == pygame.K_SPACE:
                 bird_speed = 0
                 bird_speed -= Window_height*0.01 # Make the jump power relative to the screen size
                 print("Bird has jumped")
         if event.type == spawnpipe:
-            pipes_array.append(spawn_pipe())
+            pipes_array.extend(spawn_pipe())
             # print(pipes_array)
 
     if bird_speed < 10: # Limits how fast bird falls

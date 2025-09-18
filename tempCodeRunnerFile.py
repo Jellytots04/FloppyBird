@@ -1,1 +1,1 @@
-Window_height*.9
+Window_height*.2
