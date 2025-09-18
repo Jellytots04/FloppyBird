@@ -14,10 +14,29 @@ def draw_bird():
     screen.blit(scaled_bird_surface, (bird_x, bird_y))
 
 # Take in one of the pipe values, as an argument and paste into respective blit
-def draw_pipes(): # Will be used for loading in different pipes from an array
-    new_pipe = bottom_car.get_rect(topleft = (Window_width, Window_height*.2))
+def spawn_pipe(): # Will be used for loading in different pipes from an array
+    random_choice = rand.choice(pipe_height)
+    pipe_peak = (Window_height*random_choice)
+    # print(pipe_peak) # Debugger
+    new_scale = change_img(bottom_car, pipe_peak)
+    new_pipe = new_scale.get_rect(topleft = (Window_width, pipe_peak))
     return new_pipe
 
+def change_img(pipe_image, peak_height): # Scale the image size to fit for the pipes
+    size_of_pipe = (Window_height-peak_height)
+    new_size = pygame.transform.scale(pipe_image, (Window_width*.2, size_of_pipe))
+    return new_size
+
+def update_pipes(pipes):
+    for pipe in pipes:
+        pipe.centerx -= 5
+    return pipes
+
+def draw_pipes(pipes):
+    for pipe in pipes:
+        peak_height = pipe.top
+        new_size = change_img(bottom_car, peak_height)
+        screen.blit(new_size, pipe)
 # Initialise the libray
 pygame.init()
 
@@ -93,6 +112,9 @@ pipes_array = []
 
 spawnpipe = pygame.USEREVENT
 pygame.time.set_timer(spawnpipe, 1200)
+pipe_height = [.4, .6, .8]
+
+
 # Displays the actual window for the game
 screen = pygame.display.set_mode((Window_width, Window_height))
 
@@ -140,7 +162,7 @@ while running:
                 bird_speed -= Window_height*0.01 # Make the jump power relative to the screen size
                 print("Bird has jumped")
         if event.type == spawnpipe:
-            pipes_array.append(draw_pipes())
+            pipes_array.append(spawn_pipe())
             # print(pipes_array)
 
     if bird_speed < 10: # Limits how fast bird falls
@@ -163,6 +185,9 @@ while running:
     # screen.blit(top_plastic, (0,400))
     # screen.blit(bottom_plastic, (100, 400))
     
+    pipe_list = update_pipes(pipes_array)
+    draw_pipes(pipe_list)
+    
     floor_x -= 1.2
     draw_floor()
     if floor_x <= -560:
@@ -175,7 +200,7 @@ while running:
     # draw_pipes(top_pipes[0], bottom_pipes[0])
     if pipe_x <= -Window_width-Window_width*.2:
         pipe_x = 0
-        
+
     pygame.display.update()
     clock.tick(60)
 
