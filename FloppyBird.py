@@ -1,5 +1,6 @@
 # Import the library
 import pygame
+import random as rand
 
 def draw_floor():
     screen.blit(scaled_bg_floor, (floor_x, Window_height*.9))
@@ -12,8 +13,10 @@ def draw_background():
 def draw_bird():
     screen.blit(scaled_bird_surface, (bird_x, bird_y))
 
-# def draw_pipes(): # Will be used for loading in different pipes from an array
-#    pass
+# Take in one of the pipe values, as an argument and paste into respective blit
+def draw_pipes(): # Will be used for loading in different pipes from an array
+    new_pipe = bottom_car.get_rect(topleft = (Window_width, Window_height*.2))
+    return new_pipe
 
 # Initialise the libray
 pygame.init()
@@ -40,7 +43,7 @@ can_press = True
 # Surface for the bird
 bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
 
-bird_size = Window_width*0.3 # 120 Original Value
+bird_size = Window_width*0.2 # 120 Original Value
 
 bird_x = (Window_width/2)-(bird_size/2)
 bird_y = (Window_height/2)-(bird_size/2)
@@ -78,8 +81,18 @@ bottom_car = pygame.transform.rotate(width_scaled_car, 270)
 top_car = pygame.transform.rotate(width_scaled_car, 90)
 top_bag = pygame.transform.rotate(bottom_bag, 180)
 top_plastic = pygame.transform.rotate(bottom_plastic, 180)
+
+top_size = 200 # Size changeable for top pipes
+bottom_size = 200 # Size changeable for bottom pipes
+pipe_x = Window_width # Starting position should be at the end
 # Array to hold the jpg's
-pipes = [width_scaled_car, garbage_bag, plastic]
+top_pipes = [top_car, top_bag, top_plastic]
+bottom_pipes = [bottom_car, bottom_bag, bottom_plastic]
+
+pipes_array = []
+
+spawnpipe = pygame.USEREVENT
+pygame.time.set_timer(spawnpipe, 1200)
 # Displays the actual window for the game
 screen = pygame.display.set_mode((Window_width, Window_height))
 
@@ -120,10 +133,15 @@ while running:
             # Sets the running variable to false terminating the loop
             running = False
         if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                running = False
             if event.key == pygame.K_SPACE:
                 bird_speed = 0
-                bird_speed -= Window_height*0.012 # Make the jump power relative to the screen size
+                bird_speed -= Window_height*0.01 # Make the jump power relative to the screen size
                 print("Bird has jumped")
+        if event.type == spawnpipe:
+            pipes_array.append(draw_pipes())
+            # print(pipes_array)
 
     if bird_speed < 10: # Limits how fast bird falls
         bird_speed += gravity
@@ -138,18 +156,26 @@ while running:
 
     draw_bird()
     
-    screen.blit(bottom_car, (0,0))
-    screen.blit(top_car, (100, 0))
-    screen.blit(top_bag, (0, 200))
-    screen.blit(bottom_bag, (100, 200))
-    screen.blit(top_plastic, (0,400))
-    screen.blit(bottom_plastic, (100, 400))
+    # screen.blit(bottom_car, (0,0))
+    # screen.blit(top_car, (100, 0))
+    # screen.blit(top_bag, (0, 200))
+    # screen.blit(bottom_bag, (100, 200))
+    # screen.blit(top_plastic, (0,400))
+    # screen.blit(bottom_plastic, (100, 400))
     
     floor_x -= 1.2
     draw_floor()
     if floor_x <= -560:
         floor_x = 0
 
+    top = top_pipes[rand.randint(0,2)]
+    bot = bottom_pipes[rand.randint(0,2)]
+    
+    pipe_x -= 1.2
+    # draw_pipes(top_pipes[0], bottom_pipes[0])
+    if pipe_x <= -Window_width-Window_width*.2:
+        pipe_x = 0
+        
     pygame.display.update()
     clock.tick(60)
 
