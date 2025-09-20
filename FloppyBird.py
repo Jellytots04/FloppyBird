@@ -95,7 +95,7 @@ bird_speed = 0 # Birds movement speed
 
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
 
-bird_rect = scaled_bird_surface.get_rect(topleft = (bird_x, bird_y))
+# bird_rect = scaled_bird_surface.get_rect(topleft = (bird_x, bird_y))
 
 # Background surface for the game
 bg_surface = pygame.image.load('FloppyBird/assets/bg_garbage.jpg')
@@ -202,7 +202,7 @@ while running:
         bird_speed += gravity
 
     bird_y += bird_speed
-    bird_rect.y += bird_speed
+    bird_rect = scaled_bird_surface.get_rect(topleft = (bird_x, bird_y))
     
     background_x -= .5
     draw_background()
