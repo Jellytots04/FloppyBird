@@ -12,17 +12,23 @@ def draw_background():
     
 def draw_bird():
     screen.blit(scaled_bird_surface, (bird_x, bird_y))
+    pygame.draw.rect(screen, (255, 0, 0), bird_rect, 2)
 
 # Take in one of the pipe values, as an argument and paste into respective blit
 def spawn_pipe(): # Will be used for loading in different pipes from an array
-    random_choice = .5 # rand.choice(pipe_height) #.5 used for debugging
+    random_choice = rand.choice(pipe_height) #.5 used for debugging
     pipe_peak = (Window_height*random_choice) # Instead of using set values multiply random value by screen size so its scalable for all window sizes
     # print(pipe_peak) # Debugger
-    new_scale = change_img(bottom_car, pipe_peak , 0)
-    bot_pipe = new_scale.get_rect(topleft = (Window_width, pipe_peak))
-    new_scale = change_img(top_car, (pipe_peak-pipe_gap), 1)
-    top_pipe = new_scale.get_rect(topleft = (Window_width, 0))
-    return bot_pipe, top_pipe
+    bot_img = change_img(bottom_bag, pipe_peak , 0)
+    bot_pipe = bot_img.get_rect(topleft = (Window_width, pipe_peak))
+
+    top_img = change_img(top_car, (pipe_peak-pipe_gap), 1)
+    top_pipe = top_img.get_rect(topleft = (Window_width, 0))
+    tops_bottom = top_pipe.bottom
+
+    top_pipe_scaled = change_img(top_car, (tops_bottom-pipe_gap), 1)
+    top_pipe_rect = top_pipe_scaled.get_rect(topleft = (Window_width, 0))
+    return bot_pipe, top_pipe_rect
 
 def change_img(pipe_image, peak_height, istop): # Scale the image size to fit for the pipes
     if istop == 0:
@@ -47,10 +53,10 @@ def draw_pipes(pipes):
             new_size = change_img(bottom_bag, peak_height, 0)
         else:
             peak_height = pipe.bottom
-            new_size = change_img(top_car, (peak_height-pipe_gap), 1)
+            new_size = pygame.transform.scale(top_car, (Window_width*.2, peak_height))
 
         screen.blit(new_size, pipe)
-        
+        pygame.draw.rect(screen, (255,0 ,0), pipe, 2)
 
 def detect_collision(pipes, bird):
     for pipe in pipes:
@@ -170,7 +176,7 @@ while running:
         bird_rect.x -= 2
     if key_p[pygame.K_d]: # Make bird go right :p
         bird_x += 2
-        bird_rect.x -= 2
+        bird_rect.x += 2
 
     # Event handler for the game
     for event in pygame.event.get():
@@ -182,6 +188,7 @@ while running:
             if event.key == pygame.K_ESCAPE:
                 print("Pipe rect: ", pipes_array)
                 print("Bird rect: ",bird_rect)
+                print("Window Height", Window_height)
                 running = False
             if event.key == pygame.K_SPACE:
                 bird_speed = 0
