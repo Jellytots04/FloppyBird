@@ -15,7 +15,7 @@ def draw_bird():
 
 # Take in one of the pipe values, as an argument and paste into respective blit
 def spawn_pipe(): # Will be used for loading in different pipes from an array
-    random_choice = rand.choice(pipe_height) #.5 used for debugging
+    random_choice = .5 # rand.choice(pipe_height) #.5 used for debugging
     pipe_peak = (Window_height*random_choice) # Instead of using set values multiply random value by screen size so its scalable for all window sizes
     # print(pipe_peak) # Debugger
     new_scale = change_img(bottom_car, pipe_peak , 0)
@@ -51,8 +51,11 @@ def draw_pipes(pipes):
 
         screen.blit(new_size, pipe)
         
-        # top_bottom = pipe[1].bottom
-        
+
+def detect_collision(pipes, bird):
+    for pipe in pipes:
+        if pygame.Rect.colliderect(pipe, bird):
+            print("I have been struck with the might of a thousand blows")
 # Initialise the libray
 pygame.init()
 
@@ -86,7 +89,7 @@ bird_speed = 0 # Birds movement speed
 
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
 
-bird_rect = scaled_bird_surface.get_rect(topleft = ((Window_width/2)-(bird_size/2) , (Window_height/2)-(bird_size/2)))
+bird_rect = scaled_bird_surface.get_rect(topleft = (bird_x, bird_y))
 
 # Background surface for the game
 bg_surface = pygame.image.load('FloppyBird/assets/bg_garbage.jpg')
@@ -121,7 +124,7 @@ top_plastic = pygame.transform.rotate(bottom_plastic, 180)
 top_size = 200 # Size changeable for top pipes
 bottom_size = 200 # Size changeable for bottom pipes
 pipe_x = Window_width # Starting position should be at the end
-pipe_gap = (Window_height*.15)
+pipe_gap = (Window_height*.15) # .5 used for debugging .15 actual
 # Array to hold the jpg's
 top_pipes = [top_car, top_bag, top_plastic]
 bottom_pipes = [bottom_car, bottom_bag, bottom_plastic]
@@ -164,8 +167,10 @@ while running:
     #     # can_press = False
     if key_p[pygame.K_a]: # Make bird go left q:
         bird_x -= 2
+        bird_rect.x -= 2
     if key_p[pygame.K_d]: # Make bird go right :p
         bird_x += 2
+        bird_rect.x -= 2
 
     # Event handler for the game
     for event in pygame.event.get():
@@ -175,7 +180,8 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
-                print(pipes_array)
+                print("Pipe rect: ", pipes_array)
+                print("Bird rect: ",bird_rect)
                 running = False
             if event.key == pygame.K_SPACE:
                 bird_speed = 0
@@ -189,6 +195,8 @@ while running:
         bird_speed += gravity
 
     bird_y += bird_speed
+    bird_rect.y += bird_speed
+    
     background_x -= .5
     draw_background()
     if background_x <= - 1500:
@@ -221,6 +229,7 @@ while running:
     if pipe_x <= -Window_width-Window_width*.2:
         pipe_x = 0
 
+    detect_collision(pipes_array, bird_rect)
     pygame.display.update()
     clock.tick(60)
 
