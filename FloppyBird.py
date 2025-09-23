@@ -55,24 +55,34 @@ def draw_pipes(pipes):
             peak_height = pipe.bottom
             new_size = pygame.transform.scale(top_car, (Window_width*.2, peak_height))
 
+
         screen.blit(new_size, pipe)
-        pygame.draw.rect(screen, (255,0 ,0), pipe, 2)
+        # pygame.draw.rect(screen, (255,0 ,0), pipe, 2)
 
 def detect_collision(pipes, bird):
+    global bird_lives
     for i, pipe in enumerate(pipes):
         if pygame.Rect.colliderect(pipe, bird):
             print("I have been struck with the might of a thousand blows", pipe)
             # pipe.pop()
-            pipe.width = 0
-            pipe.height = 0
-            pipe.x = 0
-            pipe.y = Window_height
+            # pipe.width = 0
+            # pipe.height = 0
+            # pipe.x = 0
+            # pipe.y = Window_height
+            if pipe.top == 0:
+                pipes.pop(i)
+                pipes.pop(i-1)
+            else:
+                pipes.pop(i+1)
+                pipes.pop(i)
             bird_lives -= 1
-
-            print("Bird has lost a life.\n  Lives left : ", bird_lives)
+            print("Bird has lost a life :", bird_lives, "Left")
 
 def add_point():
+    global points
+    
     points += 1
+    print("Current Points : ", points)
 
 def kill_bird():
     pass
@@ -103,7 +113,7 @@ can_press = True
 # Surface for the bird
 bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
 
-bird_size = Window_width*0.2 # 120 Original Value
+bird_size = Window_width*0.15 # 120 Original Value
 
 bird_x = (Window_width/2)-(bird_size/2)
 bird_y = (Window_height/2)-(bird_size/2)
@@ -168,7 +178,7 @@ screen = pygame.display.set_mode((Window_width, Window_height))
 # Variable to keep the while loop running
 running = True
 
-while running:
+while bird_lives > 0:
     # print(bird_y)
 
     # Used for checking which key has been pressed
@@ -200,11 +210,13 @@ while running:
         if event.type == pygame.QUIT:
             # Sets the running variable to false terminating the loop
             running = False
+            bird_lives = 0
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 print("Pipe rect: ", pipes_array)
                 print("Bird rect: ",bird_rect)
                 print("Window Height", Window_height)
+                bird_lives = 0
                 running = False
             if event.key == pygame.K_SPACE:
                 bird_speed = 0
@@ -253,6 +265,7 @@ while running:
         pipe_x = 0
 
     detect_collision(pipes_array, bird_rect)
+    # add_point(pipes_array, bird_rect)
     
     if (bird_rect.y+bird_size) > Window_height*.9:
         print("I HAVE FALLEN")
