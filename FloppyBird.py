@@ -59,9 +59,24 @@ def draw_pipes(pipes):
         pygame.draw.rect(screen, (255,0 ,0), pipe, 2)
 
 def detect_collision(pipes, bird):
-    for pipe in pipes:
+    for i, pipe in enumerate(pipes):
         if pygame.Rect.colliderect(pipe, bird):
-            print("I have been struck with the might of a thousand blows")
+            print("I have been struck with the might of a thousand blows", pipe)
+            # pipe.pop()
+            pipe.width = 0
+            pipe.height = 0
+            pipe.x = 0
+            pipe.y = Window_height
+            bird_lives -= 1
+
+            print("Bird has lost a life.\n  Lives left : ", bird_lives)
+
+def add_point():
+    points += 1
+
+def kill_bird():
+    pass
+
 # Initialise the libray
 pygame.init()
 
@@ -71,14 +86,15 @@ screen_size = pygame.display.get_desktop_sizes()
 # Returns value as a tuple
 
 # Multiply the value from the tuple, this will be the screen size
-Window_width = screen_size[0][0]*0.3# 560 Original Value
-Window_height = screen_size[0][1]*0.85# 960 Original Value
+Window_width = screen_size[0][0]*0.3 # 560 Original Value
+Window_height = screen_size[0][1]*0.85 # 960 Original Value
 
 # print(screen_size[0][0])
 # clock_tick = 9000 Funny Haha joke
 clock = pygame.time.Clock()
 
 # In game variables
+bird_lives = 3 # Amount of hits bird can take before the game ends
 max_gravity = 4.0
 gravity = 0.25
 points = 0
@@ -138,7 +154,7 @@ bottom_pipes = [bottom_car, bottom_bag, bottom_plastic]
 pipes_array = []
 
 spawnpipe = pygame.USEREVENT
-pygame.time.set_timer(spawnpipe, 1200)
+pygame.time.set_timer(spawnpipe, 1600)
 pipe_height = [.4, .6, .8]
 pipe_speed = 1
 
@@ -237,6 +253,10 @@ while running:
         pipe_x = 0
 
     detect_collision(pipes_array, bird_rect)
+    
+    if (bird_rect.y+bird_size) > Window_height*.9:
+        print("I HAVE FALLEN")
+        
     pygame.display.update()
     clock.tick(60)
 
