@@ -78,11 +78,14 @@ def detect_collision(pipes, bird):
             bird_lives -= 1
             print("Bird has lost a life :", bird_lives, "Left")
 
-def add_point():
+def add_point(pipes, bird):
     global points
-    
-    points += 1
-    print("Current Points : ", points)
+    for i, pipe in enumerate(pipes):
+        if bird.left > pipe.centerx:
+            pipes.pop(i)
+            pipes.pop(i-1)
+            points += 1
+            print("Current Points : ", points)
 
 def kill_bird():
     pass
@@ -265,10 +268,11 @@ while bird_lives > 0:
         pipe_x = 0
 
     detect_collision(pipes_array, bird_rect)
-    # add_point(pipes_array, bird_rect)
+    add_point(pipes_array, bird_rect)
     
     if (bird_rect.y+bird_size) > Window_height*.9:
         print("I HAVE FALLEN")
+        bird_lives = 0
         
     pygame.display.update()
     clock.tick(60)
