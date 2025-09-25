@@ -81,11 +81,20 @@ def detect_collision(pipes, bird):
 def add_point(pipes, bird):
     global points
     for i, pipe in enumerate(pipes):
-        if bird.left > pipe.centerx:
-            pipes.pop(i)
-            pipes.pop(i-1)
-            points += 1
-            print("Current Points : ", points)
+        if i % 2 == 1: # Only read when top pipe is detected so it does not effect the next set of pipes
+            if bird.centerx > pipe.centerx:
+                pipes.pop(i)
+                pipes.pop(i-1)
+                points += 1
+                print("Current Points : ", points)
+
+def display_score(points):
+    score_surface = font.render("Score", True, (255, 255, 255))
+    score_rect = score_surface.get_rect(center = (Window_width*.5, Window_height*.1 ))
+    point_surface = font.render(str(int(points)), True, (255, 255, 255))
+    point_rect = point_surface.get_rect(center = (Window_width*.5, Window_height*.15))
+    screen.blit(score_surface, score_rect)
+    screen.blit(point_surface, point_rect)
 
 def kill_bird():
     pass
@@ -93,6 +102,7 @@ def kill_bird():
 # Initialise the libray
 pygame.init()
 
+font = pygame.font.Font('FloppyBird/assets/FlappyBird.ttf', 40)
 # Define the screens size
 # Get the relative size of the screen
 screen_size = pygame.display.get_desktop_sizes()
@@ -273,7 +283,9 @@ while bird_lives > 0:
     if (bird_rect.y+bird_size) > Window_height*.9:
         print("I HAVE FALLEN")
         bird_lives = 0
-        
+    
+    display_score(points)
+    
     pygame.display.update()
     clock.tick(60)
 
