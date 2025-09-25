@@ -61,6 +61,10 @@ def draw_pipes(pipes):
 
 def detect_collision(pipes, bird):
     global bird_lives
+    if (bird_rect.y+bird_size) > Window_height*.9:
+        print("I HAVE FALLEN")
+        bird_lives = 0
+
     for i, pipe in enumerate(pipes):
         if pygame.Rect.colliderect(pipe, bird):
             print("I have been struck with the might of a thousand blows", pipe)
@@ -90,11 +94,19 @@ def add_point(pipes, bird):
 
 def display_score(points):
     score_surface = font.render("Score", True, (255, 255, 255))
-    score_rect = score_surface.get_rect(center = (Window_width*.5, Window_height*.1 ))
+    score_rect = score_surface.get_rect(center = (Window_width*.5, Window_height*.05 ))
     point_surface = font.render(str(int(points)), True, (255, 255, 255))
-    point_rect = point_surface.get_rect(center = (Window_width*.5, Window_height*.15))
+    point_rect = point_surface.get_rect(center = (Window_width*.5, Window_height*.1))
     screen.blit(score_surface, score_rect)
     screen.blit(point_surface, point_rect)
+
+def display_lives(lives):
+    lives_surface = font.render("Lives", True, (255, 255, 255))
+    lives_rect = lives_surface.get_rect(center = (Window_width*.1, Window_height*.05))
+    lives_count_surface = font.render(str(int(lives)), True, (255, 255, 255))
+    lives_count_rect = lives_count_surface.get_rect(center = (Window_width*.1, Window_height*.1))
+    screen.blit(lives_surface, lives_rect)
+    screen.blit(lives_count_surface, lives_count_rect)
 
 def kill_bird():
     pass
@@ -280,11 +292,12 @@ while bird_lives > 0:
     detect_collision(pipes_array, bird_rect)
     add_point(pipes_array, bird_rect)
     
-    if (bird_rect.y+bird_size) > Window_height*.9:
-        print("I HAVE FALLEN")
-        bird_lives = 0
+    # if (bird_rect.y+bird_size) > Window_height*.9:
+    #     print("I HAVE FALLEN")
+    #     bird_lives = 0
     
     display_score(points)
+    display_lives(bird_lives)
     
     pygame.display.update()
     clock.tick(60)
