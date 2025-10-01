@@ -40,8 +40,18 @@ def change_img(pipe_image, peak_height, istop): # Scale the image size to fit fo
 
 def update_pipes(pipes):
     for pipe in pipes:
-        pipe.centerx -= 5
+        pipe.centerx -= pipe_speed
     return pipes
+
+def update_background():
+    global floor_x, background_x
+    background_x -= .5
+    if background_x <= - 1500:
+        background_x = 0
+
+    floor_x -= 1.2
+    if floor_x <= -560:
+        floor_x = 0
 
 def draw_pipes(pipes):
     for i, pipe in enumerate(pipes):
@@ -55,7 +65,6 @@ def draw_pipes(pipes):
             peak_height = pipe.bottom
             new_size = pygame.transform.scale(top_car, (Window_width*.2, peak_height))
 
-
         screen.blit(new_size, pipe)
         # pygame.draw.rect(screen, (255,0 ,0), pipe, 2)
 
@@ -68,11 +77,6 @@ def detect_collision(pipes, bird):
     for i, pipe in enumerate(pipes):
         if pygame.Rect.colliderect(pipe, bird):
             print("I have been struck with the might of a thousand blows", pipe)
-            # pipe.pop()
-            # pipe.width = 0
-            # pipe.height = 0
-            # pipe.x = 0
-            # pipe.y = Window_height
             if pipe.top == 0:
                 pipes.pop(i)
                 pipes.pop(i-1)
@@ -102,9 +106,9 @@ def display_score(points):
 
 def display_lives(lives):
     lives_surface = font.render("Lives", True, (255, 255, 255))
-    lives_rect = lives_surface.get_rect(center = (Window_width*.1, Window_height*.05))
+    lives_rect = lives_surface.get_rect(center = (Window_width*.15, Window_height*.05))
     lives_count_surface = font.render(str(int(lives)), True, (255, 255, 255))
-    lives_count_rect = lives_count_surface.get_rect(center = (Window_width*.1, Window_height*.1))
+    lives_count_rect = lives_count_surface.get_rect(center = (Window_width*.15, Window_height*.1))
     screen.blit(lives_surface, lives_rect)
     screen.blit(lives_count_surface, lives_count_rect)
 
@@ -124,8 +128,6 @@ screen_size = pygame.display.get_desktop_sizes()
 Window_width = screen_size[0][0]*0.3 # 560 Original Value
 Window_height = screen_size[0][1]*0.85 # 960 Original Value
 
-# print(screen_size[0][0])
-# clock_tick = 9000 Funny Haha joke
 clock = pygame.time.Clock()
 
 # In game variables
@@ -145,8 +147,6 @@ bird_y = (Window_height/2)-(bird_size/2)
 bird_speed = 0 # Birds movement speed
 
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
-
-# bird_rect = scaled_bird_surface.get_rect(topleft = (bird_x, bird_y))
 
 # Background surface for the game
 bg_surface = pygame.image.load('FloppyBird/assets/bg_garbage.jpg')
@@ -191,37 +191,21 @@ pipes_array = []
 spawnpipe = pygame.USEREVENT
 pygame.time.set_timer(spawnpipe, 1600)
 pipe_height = [.4, .6, .8]
-pipe_speed = 1
+pipe_speed = 5
 
 
 # Displays the actual window for the game
 screen = pygame.display.set_mode((Window_width, Window_height))
 
-# Rect(x, y, width, height)
-
-# player_1 = bird()
 # Variable to keep the while loop running
 running = True
+inplay = False
 
 while bird_lives > 0:
-    # print(bird_y)
 
     # Used for checking which key has been pressed
     key_p = pygame.key.get_pressed()
 
-    # If the spacebar has been pressed this will move it up the y axis move_ip(x, y)
-    # if key_p[pygame.K_SPACE]:
-    #     bird_speed = 0
-    #     bird_speed -= 12
-    #     print("Player action has been started")
-    #     # while gravity > -15:
-    #     # for i in range(500):
-    #     #     # print("Loaded", gravity)
-    #     #     bird_y -= 0.1
-    #     # print("Player action has been pressed")
-    #     # print("Bird y : ", bird_y)
-    #     gravity = 0.25
-    #     # can_press = False
     if key_p[pygame.K_a]: # Make bird go left q:
         bird_x -= 2
         bird_rect.x -= 2
@@ -257,44 +241,18 @@ while bird_lives > 0:
     bird_y += bird_speed
     bird_rect = scaled_bird_surface.get_rect(topleft = (bird_x, bird_y))
     
-    background_x -= .5
+    update_background()
     draw_background()
-    if background_x <= - 1500:
-        background_x = 0
-        # print('Time is accelerating') Funny Haha Joke
-        # clock_tick += 500 
-
-    draw_bird()
-    
-    # screen.blit(bottom_car, (0,0))
-    # screen.blit(top_car, (100, 0))
-    # screen.blit(top_bag, (0, 200))
-    # screen.blit(bottom_bag, (100, 200))
-    # screen.blit(top_plastic, (0,400))
-    # screen.blit(bottom_plastic, (100, 400))
     
     pipe_list = update_pipes(pipes_array)
     draw_pipes(pipe_list)
     
-    floor_x -= 1.2
     draw_floor()
-    if floor_x <= -560:
-        floor_x = 0
 
-    top = top_pipes[rand.randint(0,2)]
-    bot = bottom_pipes[rand.randint(0,2)]
-    
-    pipe_x -= pipe_speed
-    # draw_pipes(top_pipes[0], bottom_pipes[0])
-    if pipe_x <= -Window_width-Window_width*.2:
-        pipe_x = 0
+    draw_bird()
 
     detect_collision(pipes_array, bird_rect)
     add_point(pipes_array, bird_rect)
-    
-    # if (bird_rect.y+bird_size) > Window_height*.9:
-    #     print("I HAVE FALLEN")
-    #     bird_lives = 0
     
     display_score(points)
     display_lives(bird_lives)
