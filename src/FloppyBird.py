@@ -78,7 +78,7 @@ def draw_pipes(pipes):
         screen.blit(new_size, pipe)
         # pygame.draw.rect(screen, (255,0 ,0), pipe, 2)
 
-def detect_collision(pipes, bird):
+def detect_collision(pipes, bird, on_screen):
     global bird_lives
     if (bird_rect.y+bird_size) > Window_height*.9:
         print("I HAVE FALLEN")
@@ -94,7 +94,15 @@ def detect_collision(pipes, bird):
                 pipes.pop(i+1)
                 pipes.pop(i)
             bird_lives -= 1
-            print("Bird has lost a life :", bird_lives, "Left")
+            # print("Bird has lost a life :", bird_lives, "Left")
+            continue
+        if on_screen:
+            if i % 2 == 1:
+                if bird.right > pipe.left:
+                    pipes.pop(i)
+                    pipes.pop(i-1)
+                    bird_lives -= 1
+                    print("Damaged by skybox")
 
 def add_point(pipes, bird):
     global points
@@ -136,7 +144,11 @@ def kill_bird():
     playing = False
 
 def bird_onscreen(): # Function should be used 
-    pass
+    if bird_rect.bottom < 0:
+        warning_text = font.render("Return to screen", True, (255, 0, 0))
+        warning_rect = warning_text.get_rect(center = (Window_width*.5, Window_height*.5))
+        screen.blit(warning_text, warning_rect)
+        return True
 
 def show_menu(): # Gets called at the start of the game on run, then after the bird dies
     highest_score_surface = font.render("High Score", True, (255, 255, 255))
@@ -310,7 +322,8 @@ while menu:
         draw_floor()
         draw_bird()
 
-        detect_collision(pipes_array, bird_rect)
+        is_bird_here = bird_onscreen()
+        detect_collision(pipes_array, bird_rect, is_bird_here)
         add_point(pipes_array, bird_rect)
         
         display_score(points)
