@@ -1,6 +1,16 @@
 # Import the library
+import os
+import json
 import pygame
 import random as rand
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, '..', 'data', 'highscore.json')
+
+os.makedirs(os.path.dirname(DATA_PATH), exist_ok=True)
+
+with open(DATA_PATH, "r") as f:
+    data = json.load(f)
 
 def draw_floor():
     screen.blit(scaled_bg_floor, (floor_x, Window_height*.9))
@@ -115,14 +125,18 @@ def display_lives(lives):
 def kill_bird():
     print("Bird is now dead")
     global playing, points, highest_score
-    playing = False
     if points > highest_score:
         highest_score = points
+        data["highscore"] = highest_score
+        
+        with open(DATA_PATH, "w") as f:
+            json.dump(data, f, indent=4)
+    playing = False
     
 def show_menu(): # Gets called at the start of the game on run, then after the bird dies
     highest_score_surface = font.render("High Score", True, (255, 255, 255))
     highest_score_rect = highest_score_surface.get_rect(center = (Window_width*.5, Window_height*.8))
-    high_score_num = font.render(str(int(points)), True, (255, 255, 255))
+    high_score_num = font.render(str(int(highest_score)), True, (255, 255, 255))
     high_score_rect = high_score_num.get_rect(center = (Window_width*.5, Window_height*.85))
     screen.blit(highest_score_surface, highest_score_rect)
     screen.blit(high_score_num, high_score_rect)
@@ -155,7 +169,7 @@ bird_lives = 3 # Amount of hits bird can take before the game ends
 max_gravity = 4.0 # Value for the gravity on the bird
 gravity = 0.25
 points = 0
-highest_score = 0
+highest_score = data.get("highscore", 0)
 
 # Surface for the bird
 bird_surface = pygame.image.load('FloppyBird/assets/Bird.png')
