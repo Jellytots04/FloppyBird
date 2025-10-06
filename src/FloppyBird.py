@@ -22,7 +22,7 @@ def draw_background():
     
 def draw_bird():
     screen.blit(scaled_bird_surface, (bird_x, bird_y))
-    pygame.draw.rect(screen, (255, 0, 0), bird_rect, 2) # Presents the birds hitbox
+    # pygame.draw.rect(screen, (255, 0, 0), bird_rect, 2) # Presents the birds hitbox
 
 # Take in one of the pipe values, as an argument and paste into respective blit
 def spawn_pipe(): # Will be used for loading in different pipes from an array
@@ -127,19 +127,27 @@ def kill_bird():
     global playing, points, highest_score
     if points > highest_score:
         highest_score = points
-        data["highscore"] = highest_score
         
-        with open(DATA_PATH, "w") as f:
-            json.dump(data, f, indent=4)
+        # Uncomment when uploading
+        # data["highscore"] = highest_score
+        
+        # with open(DATA_PATH, "w") as f:
+        #     json.dump(data, f, indent=4)
     playing = False
-    
+
+def bird_onscreen(): # Function should be used 
+    pass
+
 def show_menu(): # Gets called at the start of the game on run, then after the bird dies
     highest_score_surface = font.render("High Score", True, (255, 255, 255))
     highest_score_rect = highest_score_surface.get_rect(center = (Window_width*.5, Window_height*.8))
     high_score_num = font.render(str(int(highest_score)), True, (255, 255, 255))
     high_score_rect = high_score_num.get_rect(center = (Window_width*.5, Window_height*.85))
+    play_text_surface = font.render("Press Space to start", True, (255, 255, 255))
+    play_text_rect = play_text_surface.get_rect(center = (Window_width*.5, Window_height*.5))
     screen.blit(highest_score_surface, highest_score_rect)
     screen.blit(high_score_num, high_score_rect)
+    screen.blit(play_text_surface, play_text_rect)
 
 def start_game(): # Set variables, empty out the pipes array, resets bird position and current points
     global points, bird_x, bird_y, bird_lives, bird_speed
@@ -261,11 +269,13 @@ while menu:
         key_p = pygame.key.get_pressed()
 
         if key_p[pygame.K_a]: # Make bird go left q:
-            bird_x -= bird_movement_speed
-            bird_rect.x -= bird_movement_speed
+            if bird_rect.left > 0:
+                bird_x -= bird_movement_speed
+                bird_rect.x -= bird_movement_speed
         if key_p[pygame.K_d]: # Make bird go right :p
-            bird_x += bird_movement_speed
-            bird_rect.x += bird_movement_speed
+            if bird_rect.right < Window_width:
+                bird_x += bird_movement_speed
+                bird_rect.x += bird_movement_speed
 
         # Event handler for the game
         for event in pygame.event.get():
@@ -273,11 +283,14 @@ while menu:
             if event.type == pygame.QUIT:
                 # Sets the running variable to false terminating the loop
                 playing = False
+                menu = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     bird_speed = 0
                     bird_speed -= Window_height*0.01 # Make the jump power relative to the screen size
                     # print("Bird has jumped")
+            if event.type == pygame.K_ESCAPE:
+                playing = False
             if event.type == spawnpipe:
                 pipes_array.extend(spawn_pipe())
                 # print(pipes_array)
