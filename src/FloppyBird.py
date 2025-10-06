@@ -120,11 +120,20 @@ def kill_bird():
         highest_score = points
     
 def show_menu(): # Gets called at the start of the game on run, then after the bird dies
-    pass
+    highest_score_surface = font.render("High Score", True, (255, 255, 255))
+    highest_score_rect = highest_score_surface.get_rect(center = (Window_width*.5, Window_height*.8))
+    high_score_num = font.render(str(int(points)), True, (255, 255, 255))
+    high_score_rect = high_score_num.get_rect(center = (Window_width*.5, Window_height*.85))
+    screen.blit(highest_score_surface, highest_score_rect)
+    screen.blit(high_score_num, high_score_rect)
 
 def start_game(): # Set variables, empty out the pipes array, resets bird position and current points
-    global points, bird_x, bird_y
-    pass
+    global points, bird_x, bird_y, bird_lives, bird_speed
+    bird_speed = 0
+    bird_x, bird_y = bird_starting_pos
+    points = 0
+    pipes_array.clear()
+    bird_lives = 3
 
 # Initialise the libray
 pygame.init()
@@ -143,7 +152,7 @@ clock = pygame.time.Clock()
 
 # In game variables
 bird_lives = 3 # Amount of hits bird can take before the game ends
-max_gravity = 4.0
+max_gravity = 4.0 # Value for the gravity on the bird
 gravity = 0.25
 points = 0
 highest_score = 0
@@ -157,6 +166,7 @@ bird_x = (Window_width/2)-(bird_size/2)
 bird_y = (Window_height/2)-(bird_size/2)
 bird_speed = 0 # Birds movement speed
 bird_movement_speed = 2
+bird_starting_pos = (bird_x, bird_y)
 
 scaled_bird_surface = pygame.transform.scale(bird_surface, (bird_size, bird_size))
 
@@ -202,7 +212,7 @@ pipes_array = []
 
 spawnpipe = pygame.USEREVENT
 pygame.time.set_timer(spawnpipe, 1600)
-pipe_height = [.4, .6, .8]
+pipe_height = [.4, .5, .6, .7, .8]
 pipe_speed = 5
 
 
@@ -221,7 +231,7 @@ while menu:
             # Sets the running variable to false terminating the loop
             menu = False
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
+            if event.key == pygame.K_SPACE and playing == False:
                 print("Game is starting")
                 start_game()
                 playing = True
@@ -231,7 +241,7 @@ while menu:
                     # print("Window Height", Window_height)
                     bird_lives = 0
                     menu = False
-
+    
     while playing:
         # Used for checking which key has been pressed
         key_p = pygame.key.get_pressed()
@@ -246,6 +256,9 @@ while menu:
         # Event handler for the game
         for event in pygame.event.get():
             # When the X in the window is clicked this will run
+            if event.type == pygame.QUIT:
+                # Sets the running variable to false terminating the loop
+                playing = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     bird_speed = 0
@@ -282,9 +295,10 @@ while menu:
         pygame.display.update()
         clock.tick(60)
 
-    draw_floor()
     update_background()
     draw_background()
+    draw_floor()
+    show_menu()
     
     pygame.display.update()
     clock.tick(60)
