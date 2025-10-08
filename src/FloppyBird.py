@@ -22,7 +22,7 @@ def draw_background():
     
 def draw_bird():
     screen.blit(scaled_bird_surface, (bird_x, bird_y))
-    # pygame.draw.rect(screen, (255, 0, 0), bird_rect, 2) # Presents the birds hitbox
+    pygame.draw.rect(screen, (255, 0, 0), bird_rect, 2) # Presents the birds hitbox
 
 # Take in one of the pipe values, as an argument and paste into respective blit
 def spawn_pipe(): # Will be used for loading in different pipes from an array
@@ -86,6 +86,7 @@ def detect_collision(pipes, bird, on_screen):
 
     for i, pipe in enumerate(pipes):
         if pygame.Rect.colliderect(pipe, bird):
+            hit_sfx.play()
             print("I have been struck with the might of a thousand blows", pipe)
             if pipe.top == 0:
                 pipes.pop(i)
@@ -99,6 +100,7 @@ def detect_collision(pipes, bird, on_screen):
         if on_screen:
             if i % 2 == 1:
                 if bird.right > pipe.left:
+                    bird_attacked.play()
                     pipes.pop(i)
                     pipes.pop(i-1)
                     bird_lives -= 1
@@ -109,6 +111,7 @@ def add_point(pipes, bird):
     for i, pipe in enumerate(pipes):
         if i % 2 == 1: # Only read when top pipe is detected so it does not effect the next set of pipes
             if bird.centerx > pipe.centerx:
+                point_add_sfx.play()
                 pipes.pop(i)
                 pipes.pop(i-1)
                 points += 1
@@ -132,6 +135,7 @@ def display_lives(lives):
 
 def kill_bird():
     print("Bird is now dead")
+    lose_sfx.play()
     global playing, points, highest_score
     if points > highest_score:
         highest_score = points
@@ -258,6 +262,13 @@ menu= True
 inplay = False
 playing = False
 
+# Sound Assets
+jump_sfx = pygame.mixer.Sound("FloppyBird/assets/sounds/jump.mp3")
+hit_sfx = pygame.mixer.Sound("FloppyBird/assets/sounds/hit.mp3")
+lose_sfx = pygame.mixer.Sound("FloppyBird/assets/sounds/error.mp3")
+point_add_sfx = pygame.mixer.Sound("FloppyBird/assets/sounds/point.mp3")
+bird_attacked = pygame.mixer.Sound("FloppyBird/assets/sounds/bird_attack.mp3")
+
 while menu:
 
     for event in pygame.event.get():
@@ -298,6 +309,7 @@ while menu:
                 menu = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
+                    jump_sfx.play()
                     bird_speed = 0
                     bird_speed -= Window_height*0.01 # Make the jump power relative to the screen size
                     # print("Bird has jumped")
